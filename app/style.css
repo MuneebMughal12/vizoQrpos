@@ -551,32 +551,25 @@ form.plain {
   font-size: 18px;
 }
 .offer li,
-.plans li {
+.ways li {
   padding: 12px 0;
   border-top: 1px solid #e1e4eb;
-}
-.fee b {
-  font-size: 34px;
-  color: #121c32;
 }
 .links a {
   font-size: 15px;
   text-decoration: none;
 }
-#roles + #pricing {
+#roles + #pos {
   padding-top: 64px;
 }
-.plans {
+.ways {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 18px;
   margin-top: 24px;
 }
-.plans h3 {
+.ways h3 {
   margin-top: 0;
-}
-.plans h4 {
-  margin: 26px 0 12px;
 }
 summary {
   cursor: pointer;
@@ -632,7 +625,7 @@ figure b {
   font-size: 22px;
 }
 @media (max-width: 1000px) {
-  .plans {
+  .ways {
     grid-template-columns: 1fr;
   }
   .grid {

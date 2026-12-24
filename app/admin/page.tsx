@@ -41,7 +41,7 @@ export default async function Admin({
           <h3>The link for {fresh.config.name} is ready</h3>
           <p>
             Send it to the client. It opens the demo with their name, and the
-            pricing is on the same page.
+            POS details are on the same page.
           </p>
           <a href={`/d/${fresh.key}`} target="_blank">
             {`${url}/d/${fresh.key}`}

@@ -26,7 +26,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { Brand } from "./brand";
-import { Plans } from "./plans";
+import { Pos } from "./pos";
 import { COMPANY, money, theme, type Live, type Ticket } from "../lib/types";
 const roles = [
   {
@@ -349,7 +349,7 @@ export default function App({ first, base, origin, staff, guestTable }: Props) {
             <div className="row links">
               <button onClick={() => go("home")}>Overview</button>
               <button onClick={() => go("roles")}>Demo roles</button>
-              <a href={(base || "/") + "#pricing"}>Pricing</a>
+              <a href={(base || "/") + "#pos"}>Your POS</a>
               <button onClick={() => U("guide")}>How it works</button>
             </div>
           ) : (
@@ -435,7 +435,7 @@ export default function App({ first, base, origin, staff, guestTable }: Props) {
               </section>
             )}
             {cards}
-            {page === "home" && <Plans />}
+            {page === "home" && <Pos />}
           </>
         ) : (
           role && (

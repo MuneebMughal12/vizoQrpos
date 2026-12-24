@@ -1,7 +1,7 @@
 import { QRCodeSVG } from "qrcode.react";
 import { Brand } from "../../../components/brand";
 import { Message } from "../../../components/message";
-import { Plans } from "../../../components/plans";
+import { Pos } from "../../../components/pos";
 import { find } from "../../../lib/demo";
 import { origin } from "../../../lib/origin";
 import { COMPANY, theme } from "../../../lib/types";
@@ -41,7 +41,6 @@ export default async function Offer({
             <h2>QR ordering for {c.name}</h2>
             <p>
               Guests order from the table and the kitchen sees it straight away.
-              Your {c.pos || "current POS"} and your billing stay as they are.
             </p>
           </div>
           <a className="scan" href={menu} target="_blank">
@@ -49,7 +48,7 @@ export default async function Offer({
             order
           </a>
         </section>
-        <Plans />
+        <Pos name={c.pos} />
       </main>
     </div>
   );
