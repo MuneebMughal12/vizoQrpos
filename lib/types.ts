@@ -5,9 +5,6 @@ export type Config = {
   prices: number[];
   tables: number;
   pos: string;
-  onetime: string;
-  monthly: string;
-  fee: number;
 };
 export type Item = { name: string; price: number; qty: number };
 export type Ticket = {
@@ -29,12 +26,6 @@ export type Live = {
 
 export const COMPANY = "Vizo Tech";
 export const money = (n: number) => "Rs. " + n.toLocaleString("en-US");
-export const lines = (s: string) =>
-  s
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
-
 /** Black or white text, whichever reads better on the accent colour. */
 export function inkOn(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -60,19 +51,4 @@ export const BASE: Config = {
   prices: [950, 1450, 1190, 680, 420, 590],
   tables: 12,
   pos: "",
-  onetime: [
-    "System setup under your restaurant's name",
-    "Full menu entry with prices",
-    "QR code design and printing for every table",
-    "Kitchen screen setup",
-    "Staff training",
-    "Our team present on the first day",
-  ].join("\n"),
-  monthly: [
-    "Website hosting",
-    "Orders and menu stored online",
-    "Menu and price changes",
-    "Phone support",
-  ].join("\n"),
-  fee: 0,
 };

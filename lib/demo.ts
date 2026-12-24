@@ -85,11 +85,11 @@ export async function live(key: string, table?: number): Promise<Live> {
      ORDER BY number DESC LIMIT 300`,
     [key, table ?? null],
   );
-  const { onetime, monthly, fee, pos, ...menu } = d.config;
+  const { name, color, names, prices, tables } = d.config;
   return {
     slug: d.slug,
-    // Offer details stay on the offer page; the menu and staff screens never receive them.
-    cfg: { ...menu, onetime: "", monthly: "", fee: 0, pos: "" },
+    // The POS name is only for the offer page.
+    cfg: { name, color, names, prices, tables, pos: "" },
     orders,
     hidden: d.hidden,
     calls: table ? d.calls.filter((t) => t === table) : d.calls,

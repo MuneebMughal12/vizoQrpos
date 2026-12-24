@@ -7,12 +7,23 @@ import { SAMPLE, type Demo } from "../../lib/demo";
 import { origin } from "../../lib/origin";
 import { BASE, COMPANY } from "../../lib/types";
 
-export default async function Admin({ searchParams }: { searchParams: Promise<{ edit?: string }> }) {
+export default async function Admin({
+  searchParams,
+}: {
+  searchParams: Promise<{ edit?: string }>;
+}) {
   if (!process.env.ADMIN_PASSWORD || !(await isAdmin()))
-    return <Shell><h2>Super Admin</h2><Login /></Shell>;
+    return (
+      <Shell>
+        <h2>Super Admin</h2>
+        <Login />
+      </Shell>
+    );
   const { edit } = await searchParams;
   const demos = await sql<Demo & { orders: number }>(
-    `SELECT d.*, (SELECT count(*)::int FROM demo_orders o WHERE o.demo_key=d.key) AS orders FROM demos d WHERE key <> $1 ORDER BY created_at DESC`, [SAMPLE]);
+    `SELECT d.*, (SELECT count(*)::int FROM demo_orders o WHERE o.demo_key=d.key) AS orders FROM demos d WHERE key <> $1 ORDER BY created_at DESC`,
+    [SAMPLE],
+  );
   const { url } = await origin();
   const old = demos.find((d) => d.key === edit);
   const c = old?.config ?? { ...BASE, name: "" };
@@ -20,58 +31,135 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
     <Shell>
       <div className="between">
         <h2>Super Admin</h2>
-        <form className="plain" action={logout}><button className="outline">Sign out</button></form>
+        <form className="plain" action={logout}>
+          <button className="outline">Sign out</button>
+        </form>
       </div>
       <h3>Client demos</h3>
-      {!demos.length && <p>No client demos yet. Fill the form below and the demo, table QR codes and offer page are made together.</p>}
+      {!demos.length && (
+        <p>
+          No client demos yet. Fill the form below and the demo, table QR codes
+          and offer page are made together.
+        </p>
+      )}
       {demos.map((d) => {
         const until = new Date(d.until!);
         return (
           <article key={d.key}>
             <div className="between">
               <strong>{d.config.name}</strong>
-              <span className="muted">{until < new Date() ? "Expired" : "Active until"} {until.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}, {d.orders} orders</span>
+              <span className="muted">
+                {until < new Date() ? "Expired" : "Active until"}{" "}
+                {until.toLocaleDateString("en-GB", {
+                  day: "numeric",
+                  month: "short",
+                  year: "numeric",
+                })}
+                , {d.orders} orders
+              </span>
             </div>
             <div className="row acts">
-              <a className="button primary" href={`/d/${d.key}`} target="_blank">Open demo</a>
+              <a
+                className="button primary"
+                href={`/d/${d.key}`}
+                target="_blank"
+              >
+                Open demo
+              </a>
               <CopyLink url={`${url}/d/${d.key}`} />
-              <a className="button outline" href={`/admin/qr/${d.key}`}>Table QR codes</a>
-              <a className="button outline" href={`/offer/${d.key}`} target="_blank">Offer page</a>
-              <a className="button outline" href={`/admin?edit=${d.key}#form`}>Edit</a>
-              <form className="plain" action={deleteDemo.bind(null, d.key)}><Delete name={d.config.name} /></form>
+              <a className="button outline" href={`/admin/qr/${d.key}`}>
+                Table QR codes
+              </a>
+              <a
+                className="button outline"
+                href={`/offer/${d.key}`}
+                target="_blank"
+              >
+                Offer page
+              </a>
+              <a className="button outline" href={`/admin?edit=${d.key}#form`}>
+                Edit
+              </a>
+              <form className="plain" action={deleteDemo.bind(null, d.key)}>
+                <Delete name={d.config.name} />
+              </form>
             </div>
           </article>
         );
       })}
-      <form id="form" key={old?.key ?? "new"} action={saveDemo.bind(null, old?.key ?? "")}>
+      <form
+        id="form"
+        key={old?.key ?? "new"}
+        action={saveDemo.bind(null, old?.key ?? "")}
+      >
         <h3>{old ? `Edit ${old.config.name}` : "Create a client demo"}</h3>
         <div className="two">
-          <label className="field">Restaurant name<input name="name" required maxLength={48} defaultValue={c.name} /></label>
-          <label className="field">POS they use now<input name="pos" maxLength={40} defaultValue={c.pos} /></label>
+          <label className="field">
+            Restaurant name
+            <input name="name" required maxLength={48} defaultValue={c.name} />
+          </label>
+          <label className="field">
+            POS they use now
+            <input name="pos" maxLength={40} defaultValue={c.pos} />
+          </label>
         </div>
         <div className="row fields">
-          <label className="field">Tables<input name="tables" type="number" min={1} max={60} required defaultValue={c.tables} /></label>
-          <label className="field">Days active<input name="days" type="number" min={1} max={90} required defaultValue={7} /></label>
-          <label className="field">Accent<input name="color" type="color" defaultValue={c.color} /></label>
+          <label className="field">
+            Tables
+            <input
+              name="tables"
+              type="number"
+              min={1}
+              max={60}
+              required
+              defaultValue={c.tables}
+            />
+          </label>
+          <label className="field">
+            Days active
+            <input
+              name="days"
+              type="number"
+              min={1}
+              max={90}
+              required
+              defaultValue={7}
+            />
+          </label>
+          <label className="field">
+            Accent
+            <input name="color" type="color" defaultValue={c.color} />
+          </label>
         </div>
         <h3>Menu and prices (PKR)</h3>
         {c.names.map((n, i) => (
           <div className="row" key={i}>
             <img className="thumb" src={`/${i + 1}.jpg`} alt="" />
-            <input name="dish" required maxLength={32} aria-label={`Dish ${i + 1}`} defaultValue={n} />
-            <input name="price" required type="number" min={1} max={999999} aria-label={`Price ${i + 1}`} defaultValue={c.prices[i]} />
+            <input
+              name="dish"
+              required
+              maxLength={32}
+              aria-label={`Dish ${i + 1}`}
+              defaultValue={n}
+            />
+            <input
+              name="price"
+              required
+              type="number"
+              min={1}
+              max={999999}
+              aria-label={`Price ${i + 1}`}
+              defaultValue={c.prices[i]}
+            />
           </div>
         ))}
-        <h3>Offer page</h3>
-        <p>One item per line. The one-time list is shown without any price.</p>
-        <div className="two">
-          <label className="field">One-time payment covers<textarea name="onetime" rows={7} defaultValue={c.onetime} /></label>
-          <label className="field">Monthly payment covers<textarea name="monthly" rows={7} defaultValue={c.monthly} /></label>
-        </div>
-        <label className="field">Monthly payment (Rs.), leave empty if not decided<input name="fee" type="number" min={0} max={9999999} defaultValue={c.fee || ""} /></label>
         <div className="row">
           <Submit>{old ? "Save changes" : "Create demo"}</Submit>
-          {old && <a className="button outline" href="/admin">Cancel</a>}
+          {old && (
+            <a className="button outline" href="/admin">
+              Cancel
+            </a>
+          )}
         </div>
       </form>
     </Shell>
@@ -82,8 +170,17 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ "--blue": BASE.color } as React.CSSProperties}>
       <title>{COMPANY}</title>
-      <header><nav><Brand /><a className="button outline" href="/">Sample demo</a></nav></header>
-      <main><section className="admin">{children}</section></main>
+      <header>
+        <nav>
+          <Brand />
+          <a className="button outline" href="/">
+            Sample demo
+          </a>
+        </nav>
+      </header>
+      <main>
+        <section className="admin">{children}</section>
+      </main>
     </div>
   );
 }

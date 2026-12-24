@@ -1,19 +1,33 @@
 "use server";
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { endSession, passwordOk, requireAdmin, startSession } from "../../lib/auth";
+import {
+  endSession,
+  passwordOk,
+  requireAdmin,
+  startSession,
+} from "../../lib/auth";
 import { sql } from "../../lib/db";
 import { reset, type Demo } from "../../lib/demo";
 import { BASE, type Config } from "../../lib/types";
 
-const text = (f: FormData, k: string, max: number) => String(f.get(k) ?? "").trim().slice(0, max);
-const num = (v: FormDataEntryValue | null, min: number, max: number, fallback: number) => {
+const text = (f: FormData, k: string, max: number) =>
+  String(f.get(k) ?? "")
+    .trim()
+    .slice(0, max);
+const num = (
+  v: FormDataEntryValue | null,
+  min: number,
+  max: number,
+  fallback: number,
+) => {
   const n = Math.round(Number(v));
   return v && Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 };
 
 export async function login(_: string, f: FormData) {
-  if (!process.env.ADMIN_PASSWORD) return "Configure ADMIN_PASSWORD in the server environment.";
+  if (!process.env.ADMIN_PASSWORD)
+    return "Configure ADMIN_PASSWORD in the server environment.";
   if (!passwordOk(String(f.get("password") ?? ""))) {
     await new Promise((r) => setTimeout(r, 800));
     return "Incorrect password.";
@@ -39,18 +53,29 @@ export async function saveDemo(key: string, f: FormData) {
     prices: BASE.prices.map((p, i) => prices[i] ?? p),
     tables: num(f.get("tables"), 1, 60, 12),
     pos: text(f, "pos", 40),
-    onetime: text(f, "onetime", 2000),
-    monthly: text(f, "monthly", 2000),
-    fee: num(f.get("fee"), 0, 9999999, 0),
   };
   const days = num(f.get("days"), 1, 90, 7);
   if (key) {
-    await sql(`UPDATE demos SET config=$1::jsonb, until=now() + $2::int * interval '1 day' WHERE key=$3`, [JSON.stringify(config), days, key]);
+    await sql(
+      `UPDATE demos SET config=$1::jsonb, until=now() + $2::int * interval '1 day' WHERE key=$3`,
+      [JSON.stringify(config), days, key],
+    );
   } else {
-    const slug = config.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 32) || "menu";
+    const slug =
+      config.name
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "")
+        .slice(0, 32) || "menu";
     const [d] = await sql<Demo>(
       `INSERT INTO demos (key, slug, config, until) VALUES ($1,$2,$3::jsonb, now() + $4::int * interval '1 day') RETURNING *`,
-      [randomBytes(12).toString("hex"), `${slug}-${randomBytes(2).toString("hex")}`, JSON.stringify(config), days]);
+      [
+        randomBytes(12).toString("hex"),
+        `${slug}-${randomBytes(2).toString("hex")}`,
+        JSON.stringify(config),
+        days,
+      ],
+    );
     await reset(d);
   }
   redirect("/admin");
