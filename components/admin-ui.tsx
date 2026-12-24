@@ -30,12 +30,12 @@ export function Login() {
     </form>
   );
 }
-export function CopyLink({ url }: { url: string }) {
+export function CopyLink({ url, main }: { url: string; main?: boolean }) {
   const [done, setDone] = useState(false);
   return (
     <button
       type="button"
-      className="outline"
+      className={main ? "primary" : "outline"}
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(url);

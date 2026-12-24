@@ -578,6 +578,21 @@ form.plain {
 .plans h4 {
   margin: 26px 0 12px;
 }
+summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 650;
+}
+details[open] summary {
+  margin-bottom: 12px;
+}
+.fresh {
+  margin: 24px 0;
+  border: 2px solid var(--blue);
+}
+.fresh h3 {
+  margin-top: 0;
+}
 .scan {
   display: grid;
   justify-items: center;
@@ -772,4 +787,16 @@ figure b {
   .modal {
     max-height: none;
   }
+}
+.admin form:not(.plain) {
+  margin-top: 24px;
+}
+.admin form h3 {
+  margin-top: 0;
+}
+.admin form h3 + p {
+  margin-top: 0;
+}
+.admin details h3 {
+  margin-top: 12px;
 }

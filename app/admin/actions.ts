@@ -70,13 +70,15 @@ export async function saveDemo(key: string, f: FormData) {
     const [d] = await sql<Demo>(
       `INSERT INTO demos (key, slug, config, until) VALUES ($1,$2,$3::jsonb, now() + $4::int * interval '1 day') RETURNING *`,
       [
-        randomBytes(12).toString("hex"),
+        // The name makes the link friendly, the random part keeps it private.
+        `${slug}-${randomBytes(12).toString("hex")}`,
         `${slug}-${randomBytes(2).toString("hex")}`,
         JSON.stringify(config),
         days,
       ],
     );
     await reset(d);
+    redirect(`/admin?made=${d.key}`);
   }
   redirect("/admin");
 }
